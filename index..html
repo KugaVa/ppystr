@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устный зачёт — Приёмо-передающие устройства</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334c;--soft:#123d56;--text:#eef4ff;--muted:#a9bad2;--accent:#7dd3fc;--good:#86efac;--bad:#fca5a5;--line:#344761}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0d1726,#14243a 60%,#101827);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.hero{padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#1d3552,#19263a);box-shadow:0 18px 50px #0005}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:9px 0}.hero p{color:var(--muted);max-width:760px;margin:10px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:12px;cursor:pointer;font:inherit;font-weight:650}.tab.active,button.primary{background:#075985;border-color:#38bdf8}.tab:hover,button:hover{filter:brightness(1.13)}button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}.card{background:#19263af2;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 30px #0002}.side{display:flex;flex-direction:column;gap:14px}.stat{padding:15px;border-radius:14px;background:#22334c}.stat b{display:block;font-size:25px;color:var(--accent)}.muted{color:var(--muted)}.tag{display:inline-block;padding:4px 9px;border-radius:99px;background:#123d56;color:#bae6fd;font-size:12px;font-weight:700}
+.progress{height:8px;background:#0d1726;border-radius:99px;overflow:hidden;margin:12px 0 18px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#86efac);transition:width .25s}
+.question{font-size:clamp(19px,3vw,24px);font-weight:750;line-height:1.35;margin:16px 0}.hint{padding:12px 14px;border-left:3px solid var(--accent);background:#102b40;border-radius:8px;color:#d8eaf8;margin:14px 0}
+textarea,input{width:100%;background:#0d1726;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font:inherit;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.answer{display:none;margin-top:16px;padding:16px;border:1px solid #3b6570;background:#102e36;border-radius:13px}.answer.show{display:block}.answer strong{color:var(--good)}.feedback{margin-top:12px;font-weight:700}.small{font-size:13px}.hidden{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.counter{color:var(--muted);font-variant-numeric:tabular-nums}.warning{color:#fde68a}.footer{margin-top:18px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:17px}.hero{padding:20px}}
+
+.choices{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0}
+.choice{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;white-space:normal;line-height:1.45}
+.choice.selected{border-color:var(--accent);background:var(--soft)}
+.choice.correct{border-color:var(--good);background:rgba(34,160,100,.10)}
+.choice.wrong{border-color:var(--bad);background:rgba(220,70,70,.08)}
+.calculator{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.calc-grid button{padding:10px 4px;min-width:0}
+
+
+.notes-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.notes-modal.hidden{display:none}
+.notes-panel{width:min(900px,100%);height:min(88vh,900px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.notes-head h2{margin:0 0 4px;font-size:1.35rem}
+.notes-head p{margin:0 0 12px}
+.notes-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.notes-tabs button.active{border-color:var(--accent);background:var(--soft)}
+.notes-content{overflow:auto;min-height:0;padding:4px 4px 18px}
+.note-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.note-item h3{font-size:1.02rem;margin:0 0 8px}
+.note-item p{line-height:1.6;margin:6px 0;white-space:pre-wrap}
+.note-item .solution{color:var(--muted)}
+@media(max-width:600px){.notes-panel{height:94vh;padding:13px}.notes-tabs button{font-size:.82rem;padding:8px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">Тренажёр к зачёту · 5 семестр</div>
+<h1>Приёмо-передающие устройства</h1>
+<p>Устная тренировка без вариантов ответа. Вспоминай определения, выбирай термины и решай задачи. Отмечай вопросы «Знаю» или «Повторить», а затем смотри свой список результатов. Ответы открываются только после твоей попытки.</p>
+</header>
+<nav class="tabs" aria-label="Режимы игры">
+<button class="tab active" data-mode="oral">Устный экзамен</button>
+<button class="tab" data-mode="terms">Угадай термин</button>
+<button class="tab" data-mode="practice">Практика</button>
+<button class="tab" type="button" id="openNotes">Конспект с ответами</button>
+</nav>
+<div class="layout">
+<main class="card">
+<div class="row"><span class="tag" id="modeTag">ТЕОРИЯ · УСТНЫЙ ОТВЕТ</span><span class="counter" id="counter">Вопрос 1</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="muted small" id="category">Тема 1 из 15</div>
+<div class="question" id="question"></div>
+<div class="hint" id="instruction">Введи ответ текстом. Нажми «Проверить» — игра покажет оценку и правильный ответ.</div>
+<div id="answerArea"><textarea id="studentAnswer" placeholder="Введи свой ответ. После проверки игра покажет эталонный ответ..."></textarea></div>
+<div id="termsArea" class="hidden">
+  <div class="small muted" style="margin-bottom:8px">Выбери один правильный вариант:</div>
+  <div id="termChoices" class="choices"></div>
+</div>
+<div id="practiceArea" class="hidden">
+<label class="small muted" for="numericAnswer">Твой ответ:</label>
+<input id="numericAnswer" type="text" inputmode="decimal" placeholder="Например: 465">
+<div class="calculator">
+  <div class="small muted" style="margin:10px 0 7px">Калькулятор</div>
+  <div class="calc-grid">
+    <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="/">÷</button>
+    <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="*">×</button>
+    <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="-">−</button>
+    <button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button><button type="button" data-calc="(">(</button><button type="button" data-calc="+">+</button>
+    <button type="button" data-calc=")">)</button><button type="button" data-calc="**">xʸ</button><button type="button" data-calc="sqrt(">√</button><button type="button" data-calc="log(">log</button>
+    <button type="button" data-calc="ln(">ln</button><button type="button" data-calc="Math.PI">π</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="clear">C</button>
+    <button type="button" class="primary" data-calc="equals" style="grid-column:span 4">= Посчитать</button>
+  </div>
+  <div class="small muted" style="margin-top:6px">Функции: √(число), log(число) — десятичный логарифм, ln(число) — натуральный логарифм. Примеры: sqrt(25), log(100), 20*log(100).</div>
+</div>
+</div>
+<div class="feedback" id="feedback"></div>
+<div class="actions">
+<button class="primary" id="check">Проверить и показать правильный ответ</button>
+<button id="reveal">Показать ответ без проверки</button>
+<button id="known">Знаю</button>
+<button id="repeat">Повторить</button>
+<button id="next">Следующий вопрос →</button>
+</div>
+<div class="answer" id="answerBox"></div>
+<div class="footer" id="footnote">Подсказка: оценивай не дословное совпадение, а наличие основных смысловых пунктов.</div>
+</main>
+<aside class="side">
+<div class="stat"><span class="muted small">Отмечено «Знаю»</span><b id="knownCount">0</b><span class="muted small">в текущем режиме</span></div>
+<div class="stat"><span class="muted small">На повторение</span><b id="repeatCount">0</b><span class="muted small">в текущем режиме</span></div>
+<div class="card" id="reviewCard">
+<strong>Мои результаты</strong>
+<p class="muted small">Здесь можно посмотреть, какие вопросы ты уже знаешь, какие нужно повторить и какие ещё не отмечены.</p>
+<div class="actions" style="margin:8px 0">
+<button type="button" class="small" data-list="known">Знаю</button>
+<button type="button" class="small" data-list="repeat">Повторить</button>
+<button type="button" class="small" data-list="new">Не отмечены</button>
+</div>
+<div id="reviewList" class="small muted">Пока нет отметок.</div>
+</div>
+<div class="card">
+<strong>Как играть</strong>
+<p class="muted small">1. Прочитай вопрос.<br>2. Ответь без подсказки.<br>3. Открой эталон.<br>4. Отметь результат.<br>5. В практическом режиме введи число для автоматической проверки.</p>
+<button id="shuffle" style="width:100%">Перемешать вопросы</button>
+</div>
+<div class="card">
+<strong>Важно</strong>
+<p class="muted small">В задачах, где возможны разные варианты настройки гетеродина, в эталоне явно указано принятое допущение. Следи за единицами измерения.</p>
+</div>
+</aside>
+</div>
+</div>
+
+<div id="notesModal" class="notes-modal hidden" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="notes-panel">
+    <div class="notes-head">
+      <div><h2 id="notesTitle">Полный конспект с ответами</h2><p class="muted small">Все 57 пунктов: 15 теоретических вопросов, 20 практических задач и 22 термина</p></div>
+      <button type="button" id="closeNotes" aria-label="Закрыть конспект">✕</button>
+    </div>
+    <input id="notesSearch" type="search" placeholder="Поиск по всем вопросам, задачам и терминам..." />
+    <div class="notes-tabs">
+      <button type="button" class="active" data-notes-section="all">Все разделы · 57</button>
+      <button type="button" data-notes-section="theory">Теория · 15 вопросов</button>
+      <button type="button" data-notes-section="practice">Практика · 20 решений</button>
+      <button type="button" data-notes-section="terms">Термины · 22</button>
+    </div>
+    <div id="notesContent" class="notes-content"></div>
+  </div>
+</div>
+
+<script>
+const oral = [
+["Назначение радиоприёмника и операции с сигналом","Радиоприёмник принимает электромагнитные волны, усиливает и обрабатывает содержащийся в них сигнал, выделяет полезную информацию из смеси сигнала и помех. Основные операции: селекция, усиление слабого сигнала, преобразование частоты (в супергетеродине), детектирование/демодуляция, усиление выделенного сообщения. Антенна преобразует энергию волн в электрический сигнал; оконечное устройство воспроизводит сообщение."],
+["Классификация радиоприёмников","По назначению: радиовещательные, телевизионные, связные, радиолокационные, радионавигационные, радиотелеметрические, измерительные. По диапазону частот: ОНЧ (3–30 кГц), НЧ (30–300 кГц), СЧ (300–3000 кГц), ВЧ (3–30 МГц), ОВЧ (30–300 МГц), УВЧ (300–3000 МГц), СВЧ (3–30 ГГц), КВЧ (30–300 ГГц), ГВЧ (300–3000 ГГц). По модуляции: АМ, ЧМ, ФМ, однополосные и импульсные (ИКМ, ШИМ). Также классифицируют по месту установки (стационарные, бортовые, переносные) и принципу построения схемы (прямого усиления, супергетеродинные и др.)."],
+["Основные узлы супергетеродинного радиоприёмника","ВЦ — согласование антенны и предварительная селекция; УРЧ — предварительное усиление; смеситель — смешивает сигнал с колебаниями гетеродина и создаёт комбинационные частоты; гетеродин — генератор колебаний для преобразования; ФПЧ — выделяет промежуточную частоту; УПЧ — основное усиление и селекция; детектор — выделяет информацию; УНЧ — усиливает сообщение для оконечного устройства. Путь: ВЦ → УРЧ → смеситель → ФПЧ → УПЧ → детектор → УНЧ."],
+["Супергетеродинный приёмник: схема и принцип работы","Это приёмник, в котором принятый сигнал преобразуется на постоянную промежуточную частоту, а затем усиливается и фильтруется. ВЦ и УРЧ выделяют и предварительно усиливают сигнал; смеситель взаимодействует с гетеродином; ФПЧ выделяет нужную промежуточную частоту; УПЧ усиливает её; детектор выделяет сообщение; УНЧ усиливает его. При простом преобразовании fпр = |fг − fс|; при перестройке частота гетеродина меняется так, чтобы ПЧ оставалась постоянной."],
+["Преимущества и недостаток супергетеродинного приёмника","Основное усиление и селекция выполняются на постоянной ПЧ. Преимущества: большое и устойчивое усиление; высокая избирательность по соседнему каналу; полосу УПЧ можно согласовать со спектром сигнала; при перестройке нужно перестраивать меньше каскадов; показатели более постоянны по диапазону; в цифровых приёмниках упрощаются требования к быстродействию АЦП. Недостатки: дополнительные каналы приёма (например, зеркальный) и возможность излучения сигнала гетеродина."],
+["Основные параметры радиоприёмника","Чувствительность, коэффициент шума, избирательность, полоса пропускания, динамический диапазон, диапазон рабочих частот, частотная точность, помехоустойчивость, степень искажений, параметры регулировок и питания. Амплитудная характеристика связывает выходное напряжение с входным; частотные характеристики описывают коэффициент передачи и фазу в зависимости от частоты."],
+["Чувствительность радиоприёмника","Способность принимать слабые сигналы. Количественно — минимальный уровень сигнала на входе, при котором сообщение воспроизводится с заданным качеством. Может выражаться через ЭДС в антенне (обычно мкВ) или мощность (Вт). Критерий зависит от сигнала: для телефонии учитывают отношение сигнал/шум, для цифровых сигналов — вероятность ошибки. Ограничивается внутренними шумами и внешними помехами. Повышают её малошумящими входными каскадами, уменьшением коэффициента шума, допустимым сужением полосы и помехоустойчивой демодуляцией."],
+["Избирательность (селективность) радиоприёмника","Способность выделять полезный сигнал и ослаблять помехи, особенно на соседних и других частотах. Односигнальная — ослабление одной помехи при наличии полезного сигнала; многосигнальная — приём полезного сигнала при одновременном воздействии нескольких сигналов и помех. Соседний канал в основном подавляет УПЧ, побочные каналы, включая зеркальный, — входная цепь и УРЧ. Влияют форма АЧХ, добротность контуров и расстройка."],
+["Полоса пропускания радиоприёмника","Ширина диапазона частот, проходящих через приёмник с допустимым ослаблением. Обычно определяется на уровне 0,7 от максимального коэффициента передачи (примерно −3 дБ). В основном задаётся УПЧ. Полоса должна соответствовать спектру сигнала: слишком узкая вызывает искажения, слишком широкая пропускает больше шумов и помех. Для одиночного контура Π = f₀/Q; чем выше добротность, тем уже полоса."],
+["Динамический диапазон радиоприёмника","Диапазон входных уровней, в пределах которого приёмник обеспечивает требуемое качество. D = Umax/Umin; в децибелах для напряжений DдБ = 20·lg(Umax/Umin). Нижняя граница ограничена собственными шумами, верхняя — нелинейными искажениями и перегрузкой. Расширяют повышением чувствительности и линейности, применением АРУ и регулированием передачи входного устройства."],
+["Зеркальный канал приёма","Дополнительная частота, симметричная частоте полезного сигнала относительно частоты гетеродина. После смешения она тоже преобразуется в ту же ПЧ, поэтому её трудно отличить от полезного сигнала. При верхней настройке гетеродина fзк = fс + 2·fпр (например, при fс = 1000 кГц и fпр = 465 кГц получаем fзк = 1930 кГц). Ослабляют повышением избирательности ВЦ и УРЧ, контурами с большей добротностью, двойным преобразованием (высокая первая ПЧ и низкая вторая), балансными и фазокомпенсационными схемами и правильным выбором преобразователя."],
+["Внешние и внутренние помехи радиоприёму","Помехи ухудшают правильный приём полезного сигнала. Внешние: естественные (атмосферные, космические, тепловое излучение Земли), промышленные, непреднамеренные (посторонние передатчики и гетеродины соседних приёмников), специально организованные. По воздействию: аддитивные складываются с сигналом; мультипликативные изменяют его при распространении (замирания, многолучёвость). Внутренние возникают в элементах приёмника: тепловые, дробовые шумы, шумы токораспределения, а также шумы, связанные с антенной. Помехоустойчивость — способность сохранять качество при помехах."],
+["Тепловой шум и зависимость его мощности","Тепловой шум возникает из-за хаотического теплового движения свободных электронов в проводнике; присутствует в активных сопротивлениях и ограничивает чувствительность. В согласованной нагрузке Pш = k·T·Δf, где k = 1,38·10⁻²³ Дж/К, T — температура в К, Δf — полоса в Гц. Мощность прямо пропорциональна температуре и полосе. В согласованной нагрузке не зависит от величины сопротивления; идеальные реактивные L и C сами теплового шума не создают."],
+["Коэффициент шума приёмника","Показывает, во сколько раз отношение сигнал/шум на входе больше отношения сигнал/шум на выходе: Ш = (Pс вх/Pш вх)/(Pс вых/Pш вых). Для идеального нешумящего приёмника Ш = 1; чем ближе к единице, тем лучше. В децибелах ШдБ = 10·lg(Ш). Для последовательных каскадов общий коэффициент зависит от шумов и усилений отдельных каскадов, поэтому первый каскад особенно важен: ему нужны малый коэффициент шума и достаточное усиление."],
+["Шумовая температура и связь с коэффициентом шума","Шумовая температура — условная температура, до которой нужно нагреть эквивалентное сопротивление, чтобы оно создавало такую же шумовую мощность, какую вносит приёмник. Связи: Tш = T₀·(Ш−1); Ш = 1 + Tш/T₀. В задачах обычно T₀ = 290 К. Чем меньше шумовая температура и коэффициент шума, тем лучше шумовые характеристики."]
+];
+const terms = [
+["Радиоприёмник","Устройство для приёма электромагнитных волн, усиления и обработки сигнала и выделения полезной информации из смеси сигнала и помех."],
+["Селекция","Выделение полезного сигнала на фоне помех, прежде всего по частоте."],
+["Детектирование (демодуляция)","Выделение сообщения из закона изменения амплитуды, частоты или фазы модулированного сигнала."],
+["Гетеродин","Высокостабильный генератор, создающий колебания для преобразования частоты."],
+["Смеситель","Нелинейный элемент, в котором смешиваются сигнал и колебания гетеродина; на выходе возникают комбинационные частоты."],
+["Промежуточная частота (ПЧ)","Частота, на которую переносится спектр принятого сигнала в супергетеродинном приёмнике для последующего усиления и фильтрации."],
+["Фильтр промежуточной частоты (ФПЧ)","Узел, выделяющий нужную составляющую промежуточной частоты."],
+["Усилитель промежуточной частоты (УПЧ)","Узел, обеспечивающий основное усиление и основную частотную селекцию."],
+["Чувствительность","Минимальный уровень входного сигнала, при котором сообщение воспроизводится с заданным качеством."],
+["Избирательность (селективность)","Способность выделять полезный сигнал и ослаблять сигналы помех."],
+["Полоса пропускания","Ширина диапазона частот, в пределах которого сигнал проходит с допустимым ослаблением."],
+["Динамический диапазон","Диапазон входных уровней сигнала, при которых приёмник обеспечивает требуемое качество работы."],
+["Зеркальный канал","Дополнительная частота, расположенная симметрично частоте полезного сигнала относительно частоты гетеродина и преобразующаяся в ту же ПЧ."],
+["Помехоустойчивость","Способность приёмника сохранять заданное качество работы при воздействии внешних и внутренних помех."],
+["Тепловой шум","Шум, возникающий из-за хаотического теплового движения свободных электронов в проводнике."],
+["Коэффициент шума","Показатель ухудшения отношения сигнал/шум реальным приёмником; равен отношению входного S/N к выходному S/N."],
+["Шумовая температура","Условная температура эквивалентного сопротивления, при которой оно создаёт такую же шумовую мощность, какую вносит приёмник."],
+["Односигнальная избирательность","Способность ослаблять одну помеху при наличии полезного сигнала."],
+["Многосигнальная избирательность","Способность принимать полезный сигнал при одновременном воздействии нескольких сигналов и помех."],
+["Аддитивная помеха","Помеха, которая складывается с полезным сигналом."],
+["Мультипликативная помеха","Помеха или воздействие, изменяющее сигнал при распространении, например замирания и многолучёвость."],
+["АРУ","Автоматическая регулировка усиления; применяется, в частности, для расширения динамического диапазона."]
+];
+const practice = [
+["Найти промежуточную частоту: fс = 1000 кГц, fг = 1465 кГц.","465 кГц","fпр = |fг − fс| = |1465 − 1000| = 465 кГц.",465,["кгц","khz"]],
+["Найти частоту гетеродина: fс = 600 кГц, fпр = 465 кГц.","1065 кГц (при верхней настройке)","При верхней настройке fг = fс + fпр = 600 + 465 = 1065 кГц. При нижней настройке математически возможен вариант 135 кГц; в эталоне принят обычный для данного набора задач вариант верхней настройки.",1065,["кгц","khz"]],
+["Найти частоту зеркального канала: fс = 1000 кГц, fпр = 465 кГц.","1930 кГц","Для верхней настройки: fзк = fс + 2·fпр = 1000 + 930 = 1930 кГц.",1930,["кгц","khz"]],
+["Найти усиление в децибелах, если коэффициент усиления по напряжению равен 100.","40 дБ","KдБ = 20·lg(KU) = 20·lg(100) = 40 дБ.",40,["дб","db"]],
+["Найти усиление в децибелах, если коэффициент усиления по напряжению равен 1000.","60 дБ","KдБ = 20·lg(1000) = 60 дБ.",60,["дб","db"]],
+["Во сколько раз усиливается напряжение при усилении 40 дБ?","В 100 раз","KU = 10^(KдБ/20) = 10^(40/20) = 100.",100,["раз"]],
+["Найти шумовую температуру при коэффициенте шума Ш = 2. Принять T₀ = 290 К.","290 К","Tш = T₀·(Ш−1) = 290·(2−1) = 290 К.",290,["к","k"]],
+["Найти коэффициент шума, если шумовая температура равна 290 К. T₀ = 290 К.","2","Ш = 1 + Tш/T₀ = 1 + 290/290 = 2.",2,[]],
+["Найти мощность теплового шума при T = 290 К и Δf = 10 кГц.","≈ 4,0·10⁻¹⁷ Вт","Pш = kTΔf = 1,38·10⁻²³·290·10000 ≈ 4,00·10⁻¹⁷ Вт. Полосу обязательно перевести в герцы.",4.002e-17,["вт","w"]],
+["Найти полосу пропускания контура: f₀ = 465 кГц, Q = 50.","9,3 кГц","Π = f₀/Q = 465/50 = 9,3 кГц.",9.3,["кгц","khz"]],
+["Найти добротность: f₀ = 10,7 МГц, полоса 214 кГц.","50","Q = f₀/Π = 10700/214 = 50. Частоты привести к одинаковым единицам.",50,[]],
+["Найти резонансную частоту: L = 100 мкГн, C = 100 пФ.","≈ 1,59 МГц","f₀ = 1/(2π√(LC)). После перевода в СИ: L=100·10⁻⁶ Гн, C=100·10⁻¹² Ф; f₀ ≈ 1,5915·10⁶ Гц.",1.5915,["мгц","mhz"]],
+["Найти динамический диапазон: Umin = 1 мкВ, Umax = 10 мВ.","10000 раз, или 80 дБ","D = Umax/Umin = 10 мВ / 1 мкВ = 10000. DдБ = 20·lg(10000) = 80 дБ.",10000,["раз"]],
+["Найти выходное напряжение амплитудного детектора: амплитуда сигнала 1 В, m = 0,5, коэффициент передачи детектора 0,8.","0,4 В (если используется Uвых = kд·m·Uс)","Подстановка по принятой для этой задачи упрощённой формуле: Uвых = kд·m·Uс = 0,8·0,5·1 = 0,4 В. Если в вашем конспекте задана другая формула выходного напряжения детектора, ориентируйся на неё.",0.4,["в","v"]],
+["Найти ширину спектра ЧМ-сигнала: девиация 75 кГц, максимальная частота модуляции 15 кГц.","180 кГц","По правилу Карсона: ΔF ≈ 2(Δf + Fм) = 2(75 + 15) = 180 кГц.",180,["кгц","khz"]],
+["Найти минимальную частоту дискретизации, если максимальная частота сигнала 20 кГц.","40 кГц","По теореме Котельникова (Найквиста): fд ≥ 2fmax = 40 кГц.",40,["кгц","khz"]],
+["Найти число уровней квантования для АЦП разрядностью 8 бит.","256 уровней","N = 2ⁿ = 2⁸ = 256.",256,[]],
+["Найти шаг квантования: диапазон АЦП 2,56 В, разрядность 8 бит.","0,01 В","Число уровней 2⁸ = 256; ΔU = 2,56/256 = 0,01 В. Здесь диапазон делится на число уровней.",0.01,["в","v"]],
+["Найти частоту настройки приёмника: fг = 1500 кГц, fпр = 465 кГц.","1035 кГц (при верхней настройке гетеродина)","При верхней настройке fс = fг − fпр = 1500 − 465 = 1035 кГц.",1035,["кгц","khz"]],
+["Найти полосу пропускания контура: f₀ = 10,7 МГц, Q = 100.","107 кГц","Π = f₀/Q = 10,7 МГц/100 = 0,107 МГц = 107 кГц.",107,["кгц","khz"]]
+];
+let mode="oral", idx=0, order=[], marks={oral:{},terms:{},practice:{}}, listFilter="known";
+const $=id=>document.getElementById(id);
+function source(){return mode==="oral"?oral:mode==="terms"?terms:practice}
+function setup(){order=source().map((_,i)=>i);idx=0;render()}
+function render(){
+ const arr=source(), item=arr[order[idx]];
+ $("modeTag").textContent=mode==="oral"?"ТЕОРИЯ · УСТНЫЙ ОТВЕТ":mode==="terms"?"ТЕРМИНОЛОГИЯ · ОПРЕДЕЛЕНИЕ":"РАСЧЁТ · ПРАКТИЧЕСКАЯ ЗАДАЧА";
+ $("counter").textContent=`Вопрос ${idx+1} из ${arr.length}`;
+ $("bar").style.width=((idx+1)/arr.length*100)+"%";
+ $("category").textContent=mode==="oral"?`Теоретический вопрос ${order[idx]+1} из 15`:mode==="terms"?`Термин ${order[idx]+1} из ${terms.length}`:`Практическая задача ${order[idx]+1} из 20`;
+ $("question").textContent=mode==="oral"?item[0]:mode==="terms"?item[1]:item[0];
+ $("instruction").textContent=mode==="terms"?"Выбери правильное название термина из четырёх вариантов.":mode==="practice"?"Реши задачу: введи результат или вычисли его на встроенном калькуляторе.":"Введи ответ текстом. Нажми «Проверить» — игра покажет оценку и правильный ответ.";
+ $("answerArea").classList.toggle("hidden",mode!=="oral");
+ $("termsArea").classList.toggle("hidden",mode!=="terms");
+ $("practiceArea").classList.toggle("hidden",mode!=="practice");
+ $("studentAnswer").value="";$("numericAnswer").value="";$("feedback").textContent="";
+ if(mode==="terms") renderTermChoices();
+ $("answerBox").classList.remove("show");$("answerBox").innerHTML="";
+ updateStats();
+ $("footnote").textContent=mode==="practice"?"Проверка допускает небольшую погрешность для вычислений. Сверяй также единицы измерения и ход решения.":"Оценивай не дословное совпадение, а наличие основных смысловых пунктов.";
+}
+let selectedTerm=-1;
+function renderTermChoices(){
+ const item=terms[order[idx]], correct=item[0];
+ const distractors=terms.filter((t,i)=>i!==order[idx]).map(t=>t[0]).sort(()=>Math.random()-.5).slice(0,3);
+ const options=[correct,...distractors].sort(()=>Math.random()-.5);
+ selectedTerm=-1;
+ $("termChoices").innerHTML=options.map((v,i)=>`<button type="button" class="choice" data-choice="${i}">${String.fromCharCode(65+i)}. ${v}</button>`).join("");
+ $("termChoices").querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
+   selectedTerm=Number(b.dataset.choice);
+   $("termChoices").querySelectorAll(".choice").forEach(x=>x.classList.toggle("selected",x===b));
+ });
+ $("termChoices").dataset.correct=String(options.indexOf(correct));
+}
+function reveal(){
+ const item=source()[order[idx]];
+ let title,body;
+ if(mode==="oral"){title=item[0];body=item[1]}
+ else if(mode==="terms"){title=item[0];body=item[1]}
+ else {title="Эталон: "+item[1];body=item[2]}
+ $("answerBox").innerHTML=`<strong>${title}</strong><p>${body}</p>`;
+ $("answerBox").classList.add("show");
+}
+function next(){idx=(idx+1)%source().length;render()}
+function updateStats(){
+ const vals=Object.values(marks[mode]);
+ $("knownCount").textContent=vals.filter(v=>v==="known").length;
+ $("repeatCount").textContent=vals.filter(v=>v==="repeat").length;
+ renderReviewList();
+}
+function mark(which){
+ marks[mode][order[idx]]=which;
+ updateStats();
+ next();
+}
+function renderReviewList(){
+ const arr=source(), ids=arr.map((_,i)=>i);
+ const chosen=ids.filter(i=>listFilter==="new"?!marks[mode][i]:marks[mode][i]===listFilter);
+ if(!chosen.length){$("reviewList").textContent=listFilter==="known"?"Пока нет вопросов со статусом «Знаю».":listFilter==="repeat"?"Пока нет вопросов на повторение.":"Все вопросы уже отмечены.";return}
+ $("reviewList").innerHTML=chosen.map(i=>{
+   const label=mode==="practice"?arr[i][0]:mode==="terms"?arr[i][1]:arr[i][0];
+   return `<button type="button" class="choice" data-review="${i}" style="margin:4px 0;padding:8px">${marks[mode][i]==="known"?"✓ ":marks[mode][i]==="repeat"?"↻ ":"○ "}${label}</button>`;
+ }).join("");
+ $("reviewList").querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{
+   const target=Number(b.dataset.review), pos=order.indexOf(target);
+   if(pos>=0) idx=pos; else {order.push(target);idx=order.length-1}
+   render();
+ });
+}
+function norm(s){return (s||"").toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z0-9.]+/g," ").trim()}
+function check(){
+ const item=source()[order[idx]];
+ let ok=false, msg="";
+ if(mode==="practice"){
+   const raw=$("numericAnswer").value.trim().replace(",",".");
+   const match=raw.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+   if(!match){$("feedback").textContent="Сначала введи числовой ответ.";return}
+   const val=Number(match[0]), target=item[3];
+   ok=Math.abs(val-target)<=Math.max(Math.abs(target)*0.015,1e-12);
+   msg=ok?"Верно! Числовой ответ совпадает. Проверь ещё единицы и решение ниже.":"Ответ не совпал. Посмотри правильный результат и разбор ниже.";
+ } else if(mode==="terms"){
+   if(selectedTerm<0){$("feedback").textContent="Сначала выбери один из вариантов.";return}
+   ok=selectedTerm===Number($("termChoices").dataset.correct);
+   $("termChoices").querySelectorAll(".choice").forEach((b,i)=>{
+     if(i===Number($("termChoices").dataset.correct)) b.classList.add("correct");
+     else if(i===selectedTerm) b.classList.add("wrong");
+     b.disabled=true;
+   });
+   msg=ok?"Верно! Это правильный термин.":"Неверно. Правильный вариант отмечен зелёным.";
+ } else {
+   const typed=norm($("studentAnswer").value);
+   if(!typed){$("feedback").textContent="Сначала напиши ответ.";return}
+   const expected=norm(item[1]);
+   const words=expected.split(" ").filter(w=>w.length>3 && !["который","которая","также","этого","через","чтобы","может","должен","является"].includes(w));
+   const hits=words.filter(w=>typed.includes(w)).length;
+   const ratio=words.length?hits/words.length:0;
+   ok=ratio>=0.35;
+   msg=ok?"Похоже, основные тезисы есть. Это ориентировочная проверка по ключевым словам — сравни с эталоном ниже.":"Автоматическая проверка не нашла достаточно ключевых слов. Возможно, ты ответил своими словами — сравни с эталоном ниже.";
+ }
+ $("feedback").innerHTML=`<span style="color:${ok?'var(--good)':'var(--bad)'}">${msg}</span>`;
+ reveal();
+}
+document.querySelectorAll(".tab[data-mode]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab[data-mode]").forEach(x=>x.classList.remove("active"));b.classList.add("active");mode=b.dataset.mode;setup()}));
+$("reveal").onclick=reveal;$("next").onclick=next;$("known").onclick=()=>mark("known");$("repeat").onclick=()=>mark("repeat");$("check").onclick=check;
+document.querySelectorAll("[data-calc]").forEach(b=>b.addEventListener("click",()=>{
+ const v=b.dataset.calc, field=$("numericAnswer");
+ if(v==="clear") field.value="";
+ else if(v==="back") field.value=field.value.slice(0,-1);
+ else if(v==="equals"){
+   try{
+     let expr=field.value.replace(/,/g,".").replace(/sqrt\(/g,"Math.sqrt(").replace(/log\(/g,"Math.log10(").replace(/ln\(/g,"Math.log(");
+     if(!/^[0-9+\-*/().\sMathPIqrtlogn]*$/.test(expr) || !expr.trim()) throw Error();
+     const result=Function('"use strict";return ('+expr+')')();
+     if(!Number.isFinite(result)) throw Error();
+     field.value=String(Number(result.toPrecision(12)));
+   }catch(e){$("feedback").textContent="Проверь выражение. Доступны + − × ÷, степень **, sqrt(), log(), ln() и π."}
+ } else field.value+=v;
+}));
+$("shuffle").onclick=()=>{order.sort(()=>Math.random()-.5);idx=0;render()};
+document.querySelectorAll("[data-list]").forEach(b=>b.onclick=()=>{listFilter=b.dataset.list;renderReviewList()});
+
+let notesSection="all";
+function escHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderNotes(){
+ const q=$("notesSearch").value.trim().toLowerCase();
+ const theoryHtml=oral.map((x,i)=>({title:`${i+1}. ${x[0]}`,body:x[1]}))
+   .filter(x=>(x.title+" "+x.body).toLowerCase().includes(q))
+   .map(x=>`<article class="note-item"><h3>${escHtml(x.title)}</h3><p>${escHtml(x.body)}</p></article>`).join("");
+ const practiceHtml=practice.map((x,i)=>({title:`${i+1}. ${x[0]}`,answer:x[1],body:x[2]}))
+   .filter(x=>(x.title+" "+x.answer+" "+x.body).toLowerCase().includes(q))
+   .map(x=>`<article class="note-item"><h3>${escHtml(x.title)}</h3><p><b>Ответ:</b> ${escHtml(x.answer)}</p><p class="solution"><b>Решение:</b> ${escHtml(x.body)}</p></article>`).join("");
+ const termsHtml=terms.map((x,i)=>({title:`${i+1}. ${x[0]}`,body:x[1]}))
+   .filter(x=>(x.title+" "+x.body).toLowerCase().includes(q))
+   .map(x=>`<article class="note-item"><h3>${escHtml(x.title)}</h3><p>${escHtml(x.body)}</p></article>`).join("");
+ let html="";
+ if(notesSection==="all"){
+   if(theoryHtml) html+=`<h3 style="color:var(--accent);margin:14px 0 4px">Раздел 1. Теоретические вопросы (15)</h3>`+theoryHtml;
+   if(practiceHtml) html+=`<h3 style="color:var(--accent);margin:20px 0 4px">Раздел 2. Практические задачи (20)</h3>`+practiceHtml;
+   if(termsHtml) html+=`<h3 style="color:var(--accent);margin:20px 0 4px">Раздел 3. Термины и определения (22)</h3>`+termsHtml;
+ }else if(notesSection==="theory"){
+   html=theoryHtml;
+ }else if(notesSection==="practice"){
+   html=practiceHtml;
+ }else{
+   html=termsHtml;
+ }
+ $("notesContent").innerHTML=html||'<p class="muted">По этому запросу ничего не найдено.</p>';
+}
+$("openNotes").onclick=()=>{$("notesModal").classList.remove("hidden");$("notesSearch").value="";renderNotes()};
+$("closeNotes").onclick=()=>$("notesModal").classList.add("hidden");
+$("notesModal").addEventListener("click",e=>{if(e.target===$("notesModal"))$("notesModal").classList.add("hidden")});
+$("notesSearch").addEventListener("input",renderNotes);
+document.querySelectorAll("[data-notes-section]").forEach(b=>b.onclick=()=>{
+ notesSection=b.dataset.notesSection;
+ document.querySelectorAll("[data-notes-section]").forEach(x=>x.classList.toggle("active",x===b));
+ renderNotes();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("notesModal").classList.add("hidden")});
+setup();
+</script>
+</body>
+</html>
